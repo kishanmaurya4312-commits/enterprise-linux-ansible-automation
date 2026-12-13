@@ -1,0 +1,13 @@
+# Ansible & Vault
+*.retry
+vault-pass*
+*vault*.yml
+!group_vars/all.yml
+
+# Logs & Reports
+*.log
+reports/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

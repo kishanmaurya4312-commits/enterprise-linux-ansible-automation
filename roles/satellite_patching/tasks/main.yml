@@ -1,0 +1,40 @@
+---
+- name: Verify Red Hat Satellite subscription status
+  ansible.builtin.command: subscription-manager status
+  register: sub_status
+  changed_when: false
+
+- name: Clean DNF cache and refresh Satellite content view metadata
+  ansible.builtin.command: dnf clean all && dnf makecache
+  changed_when: false
+
+- name: Apply security and bugfix OS updates from Red Hat Satellite
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+    security: true
+    update_cache: true
+  register: dnf_patch_result
+
+- name: Check if kernel reboot is required (needs-restarting)
+  ansible.builtin.command: needs-restarting -r
+  register: reboot_required
+  failed_when: false
+  changed_when: false
+
+- name: Perform rolling reboot when required by kernel or systemd update
+  ansible.builtin.reboot:
+    reboot_timeout: 600
+    pre_reboot_delay: 10
+    post_reboot_delay: 30
+    msg: "Automated Satellite rolling OS patch reboot initiated by Ansible"
+  when: reboot_required.rc == 1
+
+- name: Post-patch service and disk health validation
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: started
+  loop:
+    - sshd
+    - chronyd
+    - auditd

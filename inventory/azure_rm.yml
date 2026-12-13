@@ -1,0 +1,15 @@
+plugin: azure.azcollection.azure_rm
+auth_source: auto
+include_vm_resource_groups:
+  - rg-linux-prod-01
+  - rg-linux-nonprod-01
+conditional_groups:
+  rhel_8: "'8' in os_profile.image_reference.sku | default('')"
+  rhel_9: "'9' in os_profile.image_reference.sku | default('')"
+  patch_wave_1: "tags.PatchWave | default('') == 'wave1'"
+  patch_wave_2: "tags.PatchWave | default('') == 'wave2'"
+keyed_groups:
+  - prefix: env
+    key: tags.Environment | default('untagged')
+hostvar_expressions:
+  ansible_host: private_ipv4_addresses[0]

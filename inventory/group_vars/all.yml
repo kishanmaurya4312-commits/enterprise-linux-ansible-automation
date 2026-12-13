@@ -1,0 +1,24 @@
+ansible_user: svc_ansible
+baseline_packages:
+  - vim
+  - curl
+  - jq
+  - chrony
+  - lvm2
+  - audit
+  - aide
+  - python3
+ntp_servers:
+  - 0.pool.ntp.org
+  - 1.pool.ntp.org
+ops_users:
+  - name: kishan_admin
+    groups: wheel
+    ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleEnterprisePublicKeyPlaceholder kishan@enterprise"
+lvm_volumes:
+  - vg_name: vg_app_data
+    pv_device: /dev/sdc
+    lv_name: lv_app_logs
+    size: "40G"
+    fstype: xfs
+    mount_point: /var/log/enterprise

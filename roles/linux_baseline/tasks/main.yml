@@ -1,0 +1,38 @@
+---
+- name: Install baseline enterprise packages on RHEL 8/9
+  ansible.builtin.dnf:
+    name: "{{ baseline_packages }}"
+    state: present
+
+- name: Ensure administrative groups and users exist with SSH keys
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups }}"
+    append: true
+    shell: /bin/bash
+    state: present
+  loop: "{{ ops_users }}"
+
+- name: Configure authorized SSH keys for administrative users
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_key }}"
+    state: present
+  loop: "{{ ops_users }}"
+
+- name: Enforce least-privilege sudoers policy for wheel group
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/10-enterprise-wheel
+    content: "%wheel ALL=(ALL) NOPASSWD: /usr/bin/systemctl status *, /usr/bin/dnf check-update\n"
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+
+- name: Enable and start core systemd services (chronyd & auditd)
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - chronyd
+    - auditd
+    - firewalld

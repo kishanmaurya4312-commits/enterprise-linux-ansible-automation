@@ -1,0 +1,8 @@
+---
+- name: Rolling Production OS Patching via Red Hat Satellite (25% Batch Wave)
+  hosts: patch_wave_1
+  serial: "25%"
+  max_fail_percentage: 10
+  gather_facts: true
+  roles:
+    - role: satellite_patching

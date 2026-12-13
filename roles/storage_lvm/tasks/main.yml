@@ -1,0 +1,30 @@
+---
+- name: Create Volume Group on attached Azure data disk
+  community.general.lvg:
+    vg: "{{ item.vg_name }}"
+    pvs: "{{ item.pv_device }}"
+    state: present
+  loop: "{{ lvm_volumes }}"
+
+- name: Create Logical Volume for enterprise application logs
+  community.general.lvol:
+    vg: "{{ item.vg_name }}"
+    lv: "{{ item.lv_name }}"
+    size: "{{ item.size }}"
+    state: present
+  loop: "{{ lvm_volumes }}"
+
+- name: Format Logical Volume with XFS filesystem
+  community.general.filesystem:
+    fstype: "{{ item.fstype }}"
+    dev: "/dev/{{ item.vg_name }}/{{ item.lv_name }}"
+  loop: "{{ lvm_volumes }}"
+
+- name: Mount Logical Volume persistently in /etc/fstab
+  ansible.posix.mount:
+    path: "{{ item.mount_point }}"
+    src: "/dev/{{ item.vg_name }}/{{ item.lv_name }}"
+    fstype: "{{ item.fstype }}"
+    opts: defaults,nodev,nosuid
+    state: mounted
+  loop: "{{ lvm_volumes }}"

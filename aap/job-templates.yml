@@ -1,0 +1,19 @@
+---
+# Ansible Automation Platform (AAP / Tower) Controller Configuration as Code
+aap_job_templates:
+  - name: "JT-Linux-Provision-And-CIS-Harden"
+    inventory: "Azure-Dynamic-RHEL-Inventory"
+    project: "enterprise-linux-ansible-automation"
+    playbook: "playbooks/site.yml"
+    execution_environment: "ee-supported-rhel9:latest"
+    ask_limit_on_launch: true
+    concurrent_jobs_enabled: true
+
+  - name: "JT-Satellite-Rolling-Patch-Wave1"
+    inventory: "Azure-Dynamic-RHEL-Inventory"
+    project: "enterprise-linux-ansible-automation"
+    playbook: "playbooks/rolling-patch.yml"
+    execution_environment: "ee-supported-rhel9:latest"
+    survey_enabled: true
+    schedule:
+      rrule: "DTSTART:20260104T020000Z RRULE:FREQ=MONTHLY;BYDAY=1SU"
